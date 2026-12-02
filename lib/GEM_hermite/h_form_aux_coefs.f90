@@ -162,59 +162,60 @@ use definition
      stop
   endif
   
+! DPC disabled
 ! dpc = .true.
 ! start DPC calculation
-  if (dpc) then
-         
-         allocate(sigma(ncoeff), stat = allochk)
-         if (allochk .gt. 0 ) then
-                write(6,*)'AH_form_aux_coefs:could not allocate sigma, exiting'
-                stop
-         endif
-
-         allocate(picard_coeffs(ncoeff), stat = allochk)
-         if (allochk .gt. 0 ) then
-                write(6,*)'AH_form_aux_coefs:could not allocate picard_coefficients, exiting'
-                stop
-         endif
-
-         allocate(numerator_term(ncoeff), stat = allochk)
-         if (allochk .gt. 0 ) then
-                write(6,*)'AH_form_aux_coefs:could not allocate s, exiting'
-                stop
-         endif
-
-         do i = 1, ncoeff
-                  sigma(i) = sqrt(abs(d(i)))  ! σ_i = singular value
-!                  sigma(i) = abs(d(i))
-                  numerator_term(i) = 0.d0
-                  do j = 1, ncoeff
-                            numerator_term(i) = picard_coeffs(i) + a(j,i)*Jvec(j)  ! u_i^T Jvec
-                  enddo
-                  picard_coeffs(i) = abs(numerator_term(i)) / sigma(i)     ! |u_i^T Jvec|/σ_i
-        enddo 
-        ! Write the values to a file for plotting
-        open(unit=10, file='picard_data.txt', status='replace')
-        write(10, '(A)') 'Index, Singular_Value, Numerator_Term, Picard_Coeff'
-        do i = 1, ncoeff
-            write(10, '(I6, 3ES16.6)') i, sigma(i), numerator_term(i), picard_coeffs(i)
-        enddo
-        close(10)
-
-        epsilon_opt = sigma(ncoeff)  ! Initialize to smallest σ_i
-        do i = 1, ncoeff-1
-        ! Look for the point where coefficients stop decaying
-                if (picard_coeffs(i+1) > picard_coeffs(i)) then
-                    epsilon_opt = sigma(i)    ! Set epsilon to σ_i at the "elbow"
-                    exit
-                endif
-        enddo
-        epsilon = epsilon_opt ** 2
-        print *, "Optimal epsilon from DPC: ", epsilon
-        deallocate(sigma, picard_coeffs, numerator_term)
-  else
+!  if (dpc) then
+!         
+!         allocate(sigma(ncoeff), stat = allochk)
+!         if (allochk .gt. 0 ) then
+!                write(6,*)'AH_form_aux_coefs:could not allocate sigma, exiting'
+!                stop
+!         endif
+!
+!         allocate(picard_coeffs(ncoeff), stat = allochk)
+!         if (allochk .gt. 0 ) then
+!                write(6,*)'AH_form_aux_coefs:could not allocate picard_coefficients, exiting'
+!                stop
+!         endif
+!
+!         allocate(numerator_term(ncoeff), stat = allochk)
+!         if (allochk .gt. 0 ) then
+!                write(6,*)'AH_form_aux_coefs:could not allocate s, exiting'
+!                stop
+!         endif
+!
+!         do i = 1, ncoeff
+!                  sigma(i) = sqrt(abs(d(i)))  ! σ_i = singular value
+!!                  sigma(i) = abs(d(i))
+!                  numerator_term(i) = 0.d0
+!                  do j = 1, ncoeff
+!                            numerator_term(i) = picard_coeffs(i) + a(j,i)*Jvec(j)  ! u_i^T Jvec
+!                  enddo
+!                  picard_coeffs(i) = abs(numerator_term(i)) / sigma(i)     ! |u_i^T Jvec|/σ_i
+!        enddo 
+!        ! Write the values to a file for plotting
+!        open(unit=10, file='picard_data.txt', status='replace')
+!        write(10, '(A)') 'Index, Singular_Value, Numerator_Term, Picard_Coeff'
+!        do i = 1, ncoeff
+!            write(10, '(I6, 3ES16.6)') i, sigma(i), numerator_term(i), picard_coeffs(i)
+!        enddo
+!        close(10)
+!
+!        epsilon_opt = sigma(ncoeff)  ! Initialize to smallest σ_i
+!        do i = 1, ncoeff-1
+!        ! Look for the point where coefficients stop decaying
+!                if (picard_coeffs(i+1) > picard_coeffs(i)) then
+!                    epsilon_opt = sigma(i)    ! Set epsilon to σ_i at the "elbow"
+!                    exit
+!                endif
+!        enddo
+!        epsilon = epsilon_opt ** 2
+!        print *, "Optimal epsilon from DPC: ", epsilon
+!        deallocate(sigma, picard_coeffs, numerator_term)
+!  else
         epsilon = 1.d-15
-  endif
+!  endif
 
 ! print *, "Epsilon = ", epsilon                
 

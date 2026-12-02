@@ -220,8 +220,8 @@ use definition
            write(6,*)'HCRD_read_control: Will use cutoff for cube fit = ',cutoff
         else if (word(1:lenword) == 'DPC' .or. word(1:lenword) == 'dpc' &
                  .or. word(1:lenword) == 'Dpc')then
-           dpc = .true.
-           write(6,*) 'HCRD_read_control:Discrete Picard Condition will be utilized.'         
+           dpc = .false.
+           write(6,*) 'HCRD_read_control:Discrete Picard Condition DISABLED.'         
         else if (word(1:lenword) == 'scale' .or. word(1:lenword) == 'SCALE' &
                  .or. word(1:lenword) == 'SCALE')then
            read(line(7:),*) scale
